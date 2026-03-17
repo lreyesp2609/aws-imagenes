@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Imágenes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f5f5f5;
+            color: #222;
+            min-height: 100vh;
+        }
+
+        header {
+            background: #fff;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .form-subida {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .label-archivo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 8px 14px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: #555;
+            background: #fafafa;
+        }
+
+        .btn-subir {
+            background: #111;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 9px 18px;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .btn-subir:hover {
+            background: #333;
+        }
+
+        .mensajes {
+            max-width: 1200px;
+            margin: 16px auto 0;
+            padding: 0 24px;
+        }
+
+        .mensaje {
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            margin-bottom: 8px;
+        }
+
+        .mensaje-success {
+            background: #e6f4ea;
+            color: #1e8e3e;
+            border: 1px solid #b7dfbf;
+        }
+
+        .mensaje-error {
+            background: #fce8e6;
+            color: #d93025;
+            border: 1px solid #f5c6c2;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 32px auto;
+            padding: 0 24px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: #fff;
+            border: 1px solid #e8e8e8;
+            border-radius: 10px;
+            padding: 16px 24px;
+            flex: 1;
+            text-align: center;
+        }
+
+        .stat-card .numero {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #111;
+        }
+
+        .stat-card .label {
+            font-size: 0.78rem;
+            color: #999;
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tabla-wrapper {
+            background: #fff;
+            border: 1px solid #e8e8e8;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .tabla-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #999;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #f7f7f7;
+            transition: background 0.15s;
+        }
+
+        tbody tr:hover {
+            background: #fafafa;
+        }
+
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        tbody td {
+            padding: 12px 16px;
+            font-size: 0.88rem;
+            color: #333;
+            vertical-align: top;
+        }
+
+        /* ── PREVIEW ── */
+        .thumb-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .thumb {
+            width: 56px;
+            height: 56px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            flex-shrink: 0;
+            background: #f5f5f5;
+        }
+
+        .thumb-placeholder {
+            width: 56px;
+            height: 56px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            background: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .nombre-texto {
+            font-size: 0.85rem;
+            color: #333;
+            word-break: break-all;
+        }
+
+        /* ── DESCRIPCIÓN COMPLETA ── */
+        .descripcion-completa {
+            font-size: 0.85rem;
+            color: #555;
+            line-height: 1.5;
+            max-width: 380px;
+            white-space: normal;
+            /* ← texto completo, sin cortar */
+        }
+
+        /* ── BADGE ── */
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .badge-documento {
+            background: #e8f0fe;
+            color: #1a73e8;
+        }
+
+        .badge-foto {
+            background: #e6f4ea;
+            color: #1e8e3e;
+        }
+
+        .badge-factura {
+            background: #fce8e6;
+            color: #d93025;
+        }
+
+        .badge-certificado {
+            background: #fef7e0;
+            color: #f29900;
+        }
+
+        .badge-captura-de-pantalla {
+            background: #f3e8fd;
+            color: #9334e6;
+        }
+
+        .badge-otro {
+            background: #f1f3f4;
+            color: #666;
+        }
+
+        .link-archivo {
+            color: #1a73e8;
+            text-decoration: none;
+            font-size: 0.82rem;
+            white-space: nowrap;
+        }
+
+        .link-archivo:hover {
+            text-decoration: underline;
+        }
+
+        .fecha {
+            color: #aaa;
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 60px 24px;
+            color: #aaa;
+        }
+
+        .empty p {
+            margin-top: 8px;
+            font-size: 0.88rem;
+        }
+
+        /* ── MODAL ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-img {
+            max-width: 90vw;
+            max-height: 90vh;
+            border-radius: 8px;
+            object-fit: contain;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 24px;
+            color: #fff;
+            font-size: 2rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>📂 Catálogo de Imágenes</h1>
+        <form class="form-subida" method="post" action="{% url 'subir_imagen' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <label class="label-archivo">
+                <span>📎</span>
+                <span id="nombre-archivo">Seleccionar imagen</span>
+                <input type="file" name="imagen" accept="image/*" style="display:none"
+                    onchange="document.getElementById('nombre-archivo').textContent = this.files[0]?.name || 'Seleccionar imagen'">
+            </label>
+            <button type="submit" class="btn-subir">Subir ↑</button>
+        </form>
+    </header>
+
+    {% if messages %}
+    <div class="mensajes">
+        {% for message in messages %}
+        <div class="mensaje mensaje-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="numero">{{ imagenes.count }}</div>
+                <div class="label">Total imágenes</div>
+            </div>
+            <div class="stat-card">
+                <div class="numero">{{ tipos_count }}</div>
+                <div class="label">Tipos detectados</div>
+            </div>
+        </div>
+
+        <div class="tabla-wrapper">
+            <div class="tabla-header">Imágenes registradas</div>
+
+            {% if imagenes %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Imagen</th>
+                        <th>Tipo</th>
+                        <th>Descripción</th>
+                        <th>Ver</th>
+                        <th>Fecha</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for img in imagenes %}
+                    <tr>
+
+                        <!-- IMAGEN + NOMBRE -->
+                        <td>
+                            <div class="thumb-wrap">
+                                <img class="thumb" src="{{ img.archivo }}" alt="{{ img.nombre }}"
+                                    onclick="abrirModal('{{ img.archivo }}')" style="cursor:zoom-in;"
+                                    onerror="this.outerHTML='<div class=\'thumb-placeholder\'>🖼️</div>'">
+                                <span class="nombre-texto">{{ img.nombre }}</span>
+                            </div>
+                        </td>
+
+                        <!-- TIPO -->
+                        <td>
+                            <span class="badge badge-{{ img.tipo_detectado|slugify }}">
+                                {{ img.tipo_detectado }}
+                            </span>
+                        </td>
+
+                        <!-- DESCRIPCIÓN COMPLETA -->
+                        <td>
+                            <div class="descripcion-completa">{{ img.descripcion }}</div>
+                        </td>
+
+                        <!-- LINK -->
+                        <td>
+                            <a class="link-archivo" href="{{ img.archivo }}" target="_blank">Ver ↗</a>
+                        </td>
+
+                        <!-- FECHA -->
+                        <td class="fecha">{{ img.creado_en|date:"d/m/Y H:i" }}</td>
+
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% else %}
+            <div class="empty">
+                <div style="font-size:2.5rem">🖼️</div>
+                <p>Aún no hay imágenes clasificadas.</p>
+                <p>Sube una imagen para comenzar.</p>
+            </div>
+            {% endif %}
+
+        </div>
+    </main>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal" onclick="cerrarModal()">
+        <button class="modal-close">✕</button>
+        <img class="modal-img" id="modal-img" src="" alt="">
+    </div>
+
+    <script>
+        function abrirModal(src) {
+            document.getElementById('modal-img').src = src;
+            document.getElementById('modal').classList.add('active');
+        }
+        function cerrarModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarModal(); });
+    </script>
+
+</body>
+
+</html>
